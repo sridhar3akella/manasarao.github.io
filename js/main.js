@@ -287,6 +287,31 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
   }
 
+  /* ---------- sparkle burst ---------- */
+  var CANDY = ['#ff6fae', '#ffb347', '#ffe066', '#6ee7b7', '#7cc4ff', '#c49bff', '#ff8a80'];
+  function sparkle(rect, count, colors) {
+    if (reduce) return;
+    var layer = document.createElement('div');
+    layer.className = 'sparkles';
+    document.body.appendChild(layer);
+    for (var i = 0; i < count; i++) {
+      var s = document.createElement('span');
+      s.className = 'spark';
+      s.textContent = Math.random() > 0.35 ? '✦' : '•';
+      var x = rect.left + Math.random() * rect.width, y = rect.top + Math.random() * rect.height;
+      var ang = Math.random() * Math.PI * 2, dist = 30 + Math.random() * 70;
+      s.style.left = x + 'px'; s.style.top = y + 'px';
+      s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+      s.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(0) + 'px');
+      s.style.setProperty('--rot', (Math.random() * 240 - 120).toFixed(0) + 'deg');
+      s.style.setProperty('--sz', (10 + Math.random() * 16).toFixed(0) + 'px');
+      s.style.setProperty('--dl', (Math.random() * 220).toFixed(0) + 'ms');
+      s.style.color = colors[(Math.random() * colors.length) | 0];
+      layer.appendChild(s);
+    }
+    setTimeout(function () { layer.remove(); }, 1500);
+  }
+
   /* ---------- boop the dog's nose: Manasa Rao <-> Natasha ---------- */
   var nose = document.querySelector('.nose');
   if (nose && heroTitle) {
@@ -315,6 +340,7 @@
       b.className = 'boop'; b.textContent = 'boop!';
       b.style.left = nose.offsetLeft + 'px'; b.style.top = nose.offsetTop + 'px';
       nose.parentNode.appendChild(b);
+      sparkle(nose.getBoundingClientRect(), 12, current === 'alt' ? CANDY : ['#e3b766', '#f3e2c2']);
       setTimeout(function () { b.remove(); }, 950);
 
       // letters drop out, the new name rises in
@@ -325,7 +351,16 @@
         if (n.last) { lines[1].classList.remove('gone'); splitText(lines[1].querySelector('.split'), n.last); }
         else { lines[1].classList.add('gone'); }
         heroTitle.setAttribute('aria-label', n.full + '.');
-        requestAnimationFrame(function () { requestAnimationFrame(function () { heroTitle.classList.add('is-in'); }); });
+        root.classList.toggle('natasha', current === 'alt');
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          heroTitle.classList.add('is-in');
+          var gold = ['#e3b766', '#f3e2c2', '#fff4d6'];
+          setTimeout(function () {
+            sparkle(heroTitle.getBoundingClientRect(), current === 'alt' ? 34 : 18, current === 'alt' ? CANDY : gold);
+            var lg = document.querySelector('.nav__logo');
+            if (lg) sparkle(lg.getBoundingClientRect(), 10, current === 'alt' ? CANDY : gold);
+          }, 250);
+        }); });
         setTimeout(function () { heroTitle.classList.remove('swapping'); }, 900);
       }, reduce ? 0 : 420);
 
