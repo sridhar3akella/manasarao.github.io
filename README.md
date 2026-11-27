@@ -11,3 +11,7 @@ A static site with no build step and no dependencies:
 - `assets/`: photo, favicon, social preview image
 
 To edit text, change `index.html` and push. GitHub Pages redeploys automatically.
+
+After moving the repo to its own account, update the `og:image` URL in `index.html` to `https://manasarao.github.io/assets/og.jpg` so link previews keep working.
+
+Illustration: generated with ChatGPT.

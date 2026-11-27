@@ -47,7 +47,7 @@
   /* ---------- intro + hero ---------- */
   var heroTitle = document.querySelector('.hero__title');
   var hero = document.querySelector('.hero');
-  var arch = document.querySelector('.arch img');
+  var arch = document.querySelector('.illo');
 
   function start() {
     root.classList.add('is-loaded');
@@ -162,17 +162,14 @@
   if (fine && !reduce) {
     var cursor = document.querySelector('.cursor');
     var glow = document.querySelector('.glow');
-    var cx = -100, cy = -100, tx = -100, ty = -100;
+    var cx = -100, cy = -100, tx = -100, ty = -100, pcx = 0, pcy = 0, ptx = 0, pty = 0;
 
     window.addEventListener('mousemove', function (e) {
       tx = e.clientX; ty = e.clientY;
       glow.style.setProperty('--gx', e.clientX + 'px');
       glow.style.setProperty('--gy', e.clientY + 'px');
-      if (arch) {
-        var dx = (e.clientX / window.innerWidth - 0.5), dy = (e.clientY / window.innerHeight - 0.5);
-        arch.style.setProperty('--px', (dx * -12) + 'px');
-        arch.style.setProperty('--py', (dy * -8) + 'px');
-      }
+      ptx = (e.clientX / window.innerWidth - 0.5) * -16;
+      pty = (e.clientY / window.innerHeight - 0.5) * -10;
     }, { passive: true });
     document.addEventListener('mouseleave', function () { cursor.classList.add('is-hidden'); });
     document.addEventListener('mouseenter', function () { cursor.classList.remove('is-hidden'); });
@@ -180,6 +177,11 @@
     (function loop() {
       cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22;
       cursor.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+      if (arch) {
+        pcx += (ptx - pcx) * 0.05; pcy += (pty - pcy) * 0.05;
+        arch.style.setProperty('--px', pcx.toFixed(2) + 'px');
+        arch.style.setProperty('--py', pcy.toFixed(2) + 'px');
+      }
       requestAnimationFrame(loop);
     })();
 
@@ -242,6 +244,27 @@
       applyTheme(next);
     }
   });
+
+  /* ---------- butterfly lands on the full stop of "memorable." ---------- */
+  var perch = document.querySelector('.perch');
+  if (perch) {
+    var place = function () {
+      var title = perch.parentElement, chars = title.querySelectorAll('.ch');
+      var dot = chars[chars.length - 1];
+      if (!dot) return;
+      var t = title.getBoundingClientRect();
+      // measure without the reveal transform
+      var line = dot.closest('.line').getBoundingClientRect();
+      var r = dot.getBoundingClientRect();
+      var cx = r.left + r.width / 2 - t.left;
+      var top = line.bottom - t.top - line.height * 0.3;
+      perch.style.setProperty('--perch-x', cx + 'px');
+      perch.style.setProperty('--perch-y', top + 'px');
+    };
+    place();
+    window.addEventListener('resize', place);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  }
 
   /* ---------- footer bits ---------- */
   var yr = document.getElementById('yr');
