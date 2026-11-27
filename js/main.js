@@ -245,7 +245,7 @@
     }
   });
 
-  /* ---------- butterfly lands on the full stop of "memorable." ---------- */
+  /* ---------- a gold leaf settles on the full stop of "memorable." ---------- */
   var perch = document.querySelector('.perch');
   if (perch) {
     var place = function () {

@@ -339,45 +339,40 @@ section { position: relative; z-index: 1; padding: clamp(80px, 10vw, 150px) var(
   100% { opacity: 0; transform: translate(18px, -340px); }
 }
 
-/* butterflies */
-.fly, .perch { position: absolute; z-index: 3; pointer-events: none; }
-.fly img, .perch img { width: 100%; height: auto; transform-origin: 80% 85%; animation: flap .32s ease-in-out infinite alternate; }
-@keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(.38) skewY(-6deg); } }
-.fly { opacity: 0; transition: opacity 1s var(--ease) 2s; }
-.hero.is-in .fly { opacity: 1; }
-.fly--1 { width: 7%; left: 70%; top: 6%; animation: path1 16s ease-in-out infinite; }
-.fly--2 { width: 5%; left: 88%; top: 48%; animation: path2 21s ease-in-out infinite; }
-.fly--2 img { animation-duration: .27s; }
-@keyframes path1 {
-  0%   { transform: translate(0, 0) rotate(-8deg); }
-  25%  { transform: translate(-60%, -90%) rotate(6deg); }
-  50%  { transform: translate(-180%, -20%) rotate(-4deg); }
-  75%  { transform: translate(-90%, 80%) rotate(10deg); }
-  100% { transform: translate(0, 0) rotate(-8deg); }
+/* falling gold leaves */
+.fall { position: absolute; z-index: 3; top: 0; pointer-events: none; opacity: 0; transition: opacity 1s var(--ease) 1.6s; }
+.hero.is-in .fall { opacity: 1; }
+.fall img { width: 100%; height: auto; animation: tumble 3.4s ease-in-out infinite alternate; }
+.fall--1 { left: 12%; width: 4.2%; animation: drift 11s linear 1.6s infinite; }
+.fall--2 { left: 46%; width: 3.2%; animation: drift 14s linear 5s infinite; }
+.fall--2 img { animation-duration: 2.8s; }
+.fall--3 { left: 78%; width: 3.6%; animation: drift 12.5s linear 8.5s infinite; }
+.fall--3 img { animation-duration: 4s; }
+@keyframes drift {
+  0%   { transform: translate(0, -10%); opacity: 0; }
+  8%   { opacity: 1; }
+  25%  { transform: translate(40px, 160px); }
+  50%  { transform: translate(-30px, 330px); }
+  75%  { transform: translate(35px, 500px); }
+  90%  { opacity: 1; }
+  100% { transform: translate(-10px, 640px); opacity: 0; }
 }
-@keyframes path2 {
-  0%   { transform: translate(0, 0) rotate(4deg) scaleX(-1); }
-  30%  { transform: translate(-120%, -140%) rotate(-8deg) scaleX(-1); }
-  60%  { transform: translate(60%, -260%) rotate(6deg) scaleX(-1); }
-  100% { transform: translate(0, 0) rotate(4deg) scaleX(-1); }
+@keyframes tumble {
+  from { transform: rotate(-35deg) rotateX(0deg); }
+  to   { transform: rotate(40deg) rotateX(55deg); }
 }
 .contact__title { position: relative; }
 .perch {
-  --pw: clamp(40px, 5vw, 80px);
+  position: absolute; z-index: 3; pointer-events: none;
+  --pw: clamp(22px, 2.6vw, 40px);
   width: var(--pw); left: var(--perch-x, 80%); top: var(--perch-y, 70%);
-  margin: calc(var(--pw) * -.93) 0 0 calc(var(--pw) * -.78);
-  opacity: 0; transform: translate(80px, -60px) rotate(20deg);
-  transition: opacity .8s var(--ease) .9s, transform 1.8s var(--ease) .9s;
+  margin: calc(var(--pw) * -.9) 0 0 calc(var(--pw) * -.45);
+  opacity: 0; transform: translate(-60px, -160px) rotate(-120deg);
+  transition: opacity .6s var(--ease) .9s, transform 2.4s cubic-bezier(.3, .7, .25, 1) .9s;
 }
-.contact__title.is-in .perch { opacity: 1; transform: rotate(-12deg); }
-.perch img { animation: rest 4s ease-in-out infinite; }
-@keyframes rest {
-  0%, 70%, 100% { transform: scaleX(1); }
-  76% { transform: scaleX(.55) skewY(-4deg); }
-  82% { transform: scaleX(1); }
-  88% { transform: scaleX(.6) skewY(-4deg); }
-  94% { transform: scaleX(1); }
-}
+.contact__title.is-in .perch { opacity: 1; transform: rotate(18deg); }
+.perch img { width: 100%; height: auto; transform-origin: 50% 100%; animation: rock 5s ease-in-out 3.4s infinite; }
+@keyframes rock { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
 
 .hero__badge {
   position: absolute; z-index: 3; left: 2%; bottom: 8%;
@@ -611,8 +606,8 @@ section { position: relative; z-index: 1; padding: clamp(80px, 10vw, 150px) var(
   .pill { display: none; }
   .hero__art { max-width: 380px; }
   .hero__badge { width: 86px; left: auto; right: 4%; bottom: 2%; }
-  .fly--2 { display: none; }
-  .fly--1 { width: 10%; }
+  .fall--2 { display: none; }
+  .fall--1, .fall--3 { width: 6%; }
   .hero__badge text { font-size: 9.6px; }
   .stats { grid-template-columns: 1fr; gap: 0; }
   .stat { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 16px; padding: 18px 0; }
@@ -634,8 +629,8 @@ section { position: relative; z-index: 1; padding: clamp(80px, 10vw, 150px) var(
   .reveal-clip figcaption { opacity: 1; transform: none; }
   .split .ch { transform: none; }
   .illo { opacity: 1; filter: none; translate: none; }
-  .halo, .fly, .perch { opacity: 1; }
-  .dust { display: none; }
+  .halo, .perch { opacity: 1; }
+  .dust, .fall { display: none; }
   .scrub .w { opacity: 1; }
   .intro { display: none; }
 }
