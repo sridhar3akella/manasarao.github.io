@@ -117,7 +117,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 }
 .intro__word span { display: block; transform: translateY(110%); animation: introUp .9s var(--ease) .1s forwards; }
 @keyframes introUp { to { transform: translateY(0); } }
-.is-loaded .intro { clip-path: inset(0 0 100% 0); }
+.is-loaded .intro { clip-path: inset(0 0 100% 0); pointer-events: none; }
 .is-loaded .intro__word span { transform: translateY(-110%); transition: transform .7s var(--ease-in-out); }
 
 /* ---------- nav ---------- */
@@ -135,10 +135,10 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
 }
 .nav.is-hidden { transform: translateY(-110%); }
 .nav__logo {
-  display: inline-flex; align-items: baseline;
-  font-family: var(--serif); font-size: 30px; line-height: 1;
+  display: inline-flex; align-items: baseline; gap: .26em;
+  font-family: var(--serif); font-size: 26px; line-height: 1; letter-spacing: -.01em;
 }
-.nav__logo em { color: var(--accent); margin-left: 1px; }
+.nav__logo em { color: var(--accent); }
 .nav__links { display: flex; gap: 34px; font-size: 14px; letter-spacing: .02em; }
 .nav__links a { position: relative; color: var(--muted); transition: color .3s; }
 .nav__links a::after {
@@ -298,11 +298,11 @@ section { position: relative; z-index: 1; padding: clamp(72px, 8.5vw, 128px) var
   width: 100%; height: auto;
   transform-origin: 55% 95%;
   will-change: transform;
-  opacity: 0; filter: blur(14px);
-  translate: 0 40px;
-  transition: opacity 1.6s var(--ease), filter 1.6s var(--ease), translate 1.8s var(--ease);
+  opacity: 0;
+  translate: 0 24px;
+  transition: opacity 1s var(--ease), translate 1.2s var(--ease);
 }
-.hero.is-in .illo { opacity: 1; filter: none; translate: 0 0; animation: sway 10s ease-in-out 2s infinite; }
+.hero.is-in .illo { opacity: 1; translate: 0 0; animation: sway 10s ease-in-out 2s infinite; }
 @keyframes sway {
   0%, 100% { transform: rotate(0deg) translate3d(var(--px, 0), var(--py, 0), 0); }
   50% { transform: rotate(-1.2deg) translate3d(var(--px, 0), calc(var(--py, 0px) - 6px), 0); }
@@ -623,7 +623,7 @@ section { position: relative; z-index: 1; padding: clamp(72px, 8.5vw, 128px) var
   .reveal-clip > img { clip-path: none; }
   .reveal-clip figcaption { opacity: 1; transform: none; }
   .split .ch { transform: none; }
-  .illo { opacity: 1; filter: none; translate: none; }
+  .illo { opacity: 1; translate: none; }
   .halo, .perch { opacity: 1; }
   .dust, .fall { display: none; }
   .scrub .w { opacity: 1; }

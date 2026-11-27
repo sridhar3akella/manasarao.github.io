@@ -15,7 +15,6 @@
       anchors: { offset: -72 },
       autoRaf: true
     });
-    lenis.stop(); // hold still while the intro plays
   }
 
   /* ---------- split headings into characters ---------- */
@@ -63,7 +62,6 @@
   var arch = document.querySelector('.illo');
 
   function start() {
-    if (lenis) lenis.start();
     root.classList.add('is-loaded');
     document.body.classList.add('is-loaded');
     setTimeout(function () {
