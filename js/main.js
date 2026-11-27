@@ -301,8 +301,8 @@
 
     // a nudge so people find it
     if (!reduce) {
-      setTimeout(function () { nose.classList.add('hint'); }, 3200);
-      setTimeout(function () { nose.classList.remove('hint'); }, 7200);
+      setTimeout(function () { nose.classList.add('hint'); }, 1700);
+      setTimeout(function () { nose.classList.remove('hint'); }, 7000);
     }
 
     nose.addEventListener('click', function (e) {
