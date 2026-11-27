@@ -324,14 +324,8 @@
     var alts = [].slice.call(document.querySelectorAll('img[alt*="Manasa"]'));
     alts.forEach(function (im) { im.dataset.alt = im.alt; });
 
-    // a nudge so people find it
-    if (!reduce) {
-      setTimeout(function () { nose.classList.add('hint'); }, 1700);
-      setTimeout(function () { nose.classList.remove('hint'); }, 7000);
-    }
 
     nose.addEventListener('click', function (e) {
-      nose.classList.remove('hint');
       current = current === 'real' ? 'alt' : 'real';
       var n = NAMES[current];
 
