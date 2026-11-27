@@ -693,32 +693,16 @@ html.lenis { scroll-padding-top: 0; }
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4) rotate(var(--rot)); }
 }
 
-/* ---------- Natasha mode: candy colours, letters bob in a wave ---------- */
-.natasha .hero__title .line:first-child .ch { animation: wave 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * 110ms + 1s); text-shadow: 0 6px 24px color-mix(in srgb, currentColor 35%, transparent); }
-.natasha .hero__title .line:first-child .ch:nth-child(7n+1) { color: #ff6fae; }
-.natasha .hero__title .line:first-child .ch:nth-child(7n+2) { color: #ffb347; }
-.natasha .hero__title .line:first-child .ch:nth-child(7n+3) { color: #ffe066; }
-.natasha .hero__title .line:first-child .ch:nth-child(7n+4) { color: #6ee7b7; }
-.natasha .hero__title .line:first-child .ch:nth-child(7n+5) { color: #7cc4ff; }
-.natasha .hero__title .line:first-child .ch:nth-child(7n+6) { color: #c49bff; }
-.natasha .hero__title .line:first-child .ch:nth-child(7n+7) { color: #ff8a80; }
-[data-theme="light"] .natasha .hero__title .line:first-child .ch:nth-child(7n+1),
-.natasha[data-theme="light"] .hero__title .line:first-child .ch:nth-child(7n+1) { color: #e0458a; }
-.natasha[data-theme="light"] .hero__title .line:first-child .ch:nth-child(7n+2) { color: #e88a1a; }
-.natasha[data-theme="light"] .hero__title .line:first-child .ch:nth-child(7n+3) { color: #d1a400; }
-.natasha[data-theme="light"] .hero__title .line:first-child .ch:nth-child(7n+4) { color: #1fae7a; }
-.natasha[data-theme="light"] .hero__title .line:first-child .ch:nth-child(7n+5) { color: #2f8fe0; }
-.natasha[data-theme="light"] .hero__title .line:first-child .ch:nth-child(7n+6) { color: #8a5ae0; }
-.natasha[data-theme="light"] .hero__title .line:first-child .ch:nth-child(7n+7) { color: #e5574b; }
-@keyframes wave { 0%, 100% { translate: 0 0; } 30% { translate: 0 -.07em; } 60% { translate: 0 .02em; } }
-.natasha .hero__title .line:first-child .split { line-height: 1.02; }
+/* ---------- Natasha mode: one warm pink -> coral -> gold blend, a gentle bob ---------- */
+.natasha .hero__title .line:first-child .ch { color: var(--nc); animation: wave 3s ease-in-out infinite; animation-delay: calc(var(--i) * 120ms + 1s); text-shadow: 0 6px 22px color-mix(in srgb, var(--nc) 30%, transparent); }
+@keyframes wave { 0%, 100% { translate: 0 0; } 35% { translate: 0 -.04em; } 65% { translate: 0 .01em; } }
 .natasha .nav__logo span {
-  background: linear-gradient(90deg, #ff6fae, #ffb347, #ffe066, #6ee7b7, #7cc4ff, #c49bff, #ff6fae);
+  background: linear-gradient(90deg, #ff5c8a, #ff8a5b, #f2c14e, #ff8a5b, #ff5c8a);
   background-size: 200% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: candy 4s linear infinite;
+  animation: candy 6s linear infinite;
 }
-.natasha .nav__logo em { color: #ff6fae; }
+.natasha .nav__logo em { color: #f2c14e; }
 @keyframes candy { to { background-position: 200% 0; } }
 @media (prefers-reduced-motion: reduce) { .natasha .hero__title .ch, .natasha .nav__logo span { animation: none !important; } }
 .natasha .hero__title .line:first-child { padding-top: .12em; margin-top: -.12em; }

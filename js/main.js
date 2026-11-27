@@ -348,6 +348,15 @@
       heroTitle.classList.remove('is-in');
       setTimeout(function () {
         splitText(lines[0].querySelector('.split'), n.first);
+        // blend each letter along pink -> coral -> gold (light theme gets deeper tones)
+        if (current === 'alt') {
+          var chs = lines[0].querySelectorAll('.ch'), dark = root.getAttribute('data-theme') !== 'light';
+          var stops = dark ? [[255, 92, 138], [255, 138, 91], [242, 193, 78]] : [[214, 51, 108], [226, 98, 52], [196, 140, 20]];
+          chs.forEach(function (ch, k) {
+            var t = chs.length > 1 ? k / (chs.length - 1) : 0, a2 = t < .5 ? stops[0] : stops[1], b2 = t < .5 ? stops[1] : stops[2], u = t < .5 ? t * 2 : (t - .5) * 2;
+            ch.style.setProperty('--nc', 'rgb(' + a2.map(function (v, q) { return Math.round(v + (b2[q] - v) * u); }).join(',') + ')');
+          });
+        }
         if (n.last) { lines[1].classList.remove('gone'); splitText(lines[1].querySelector('.split'), n.last); }
         else { lines[1].classList.add('gone'); }
         heroTitle.setAttribute('aria-label', n.full + '.');
