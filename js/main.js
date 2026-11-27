@@ -8,7 +8,6 @@
   /* ---------- split headings into characters ---------- */
   document.querySelectorAll('.split').forEach(function (el) {
     var text = el.textContent;
-    el.setAttribute('aria-label', text);
     el.textContent = '';
     Array.prototype.forEach.call(text, function (c, i) {
       var s = document.createElement('span');
@@ -19,8 +18,9 @@
       el.appendChild(s);
     });
   });
-  // stagger lines within a heading
+  // stagger lines within a heading; give screen readers the plain text
   document.querySelectorAll('.hero__title, .h2, .contact__title').forEach(function (h) {
+    h.setAttribute('aria-label', h.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim());
     h.querySelectorAll('.split').forEach(function (s, i) { s.style.setProperty('--d', (i * 140) + 'ms'); });
   });
 
@@ -46,26 +46,15 @@
 
   /* ---------- intro + hero ---------- */
   var heroTitle = document.querySelector('.hero__title');
-  var portrait = document.querySelector('.portrait');
-
-  function setupPortrait() {
-    if (!portrait) return;
-    var groups = [['.ln-hair', 0.0, 2.6, 0.12], ['.ln-body', 0.5, 2.0, 0.1], ['.ln-feat', 1.3, 1.2, 0.08], ['.ln-gold', 2.4, 0.9, 0.15]];
-    groups.forEach(function (g) {
-      portrait.querySelectorAll(g[0] + ' path, ' + g[0] + ' circle').forEach(function (p, i) {
-        p.style.setProperty('--delay', (g[1] + i * g[3]) + 's');
-        p.style.setProperty('--dur', g[2] + 's');
-      });
-    });
-  }
-  setupPortrait();
+  var hero = document.querySelector('.hero');
+  var arch = document.querySelector('.arch img');
 
   function start() {
     root.classList.add('is-loaded');
     document.body.classList.add('is-loaded');
     setTimeout(function () {
       if (heroTitle) heroTitle.classList.add('is-in');
-      if (portrait) portrait.classList.add('is-drawn');
+      if (hero) hero.classList.add('is-in');
       document.querySelectorAll('.hero .reveal-up').forEach(function (el, i) {
         el.style.setProperty('--d', (300 + i * 120) + 'ms');
         el.classList.add('is-in');
@@ -179,10 +168,10 @@
       tx = e.clientX; ty = e.clientY;
       glow.style.setProperty('--gx', e.clientX + 'px');
       glow.style.setProperty('--gy', e.clientY + 'px');
-      if (portrait) {
+      if (arch) {
         var dx = (e.clientX / window.innerWidth - 0.5), dy = (e.clientY / window.innerHeight - 0.5);
-        portrait.style.setProperty('--px', (dx * -14) + 'px');
-        portrait.style.setProperty('--py', (dy * -10) + 'px');
+        arch.style.setProperty('--px', (dx * -12) + 'px');
+        arch.style.setProperty('--py', (dy * -8) + 'px');
       }
     }, { passive: true });
     document.addEventListener('mouseleave', function () { cursor.classList.add('is-hidden'); });

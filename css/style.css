@@ -48,7 +48,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+html { scroll-padding-top: 80px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
 body {
   margin: 0;
   background: var(--bg);
@@ -302,26 +302,44 @@ section { position: relative; z-index: 1; padding: clamp(80px, 10vw, 150px) var(
   33% { transform: translate(4%, -3%) scale(1.05); }
   66% { transform: translate(-3%, 4%) scale(.96); }
 }
-.portrait {
-  position: relative; width: 100%; height: 100%; overflow: visible;
-  transform: translate3d(var(--px, 0), var(--py, 0), 0);
-  transition: transform .9s var(--ease);
+.arch {
+  position: absolute; z-index: 1;
+  left: 50%; top: 50%; width: 66%; aspect-ratio: 460 / 598;
+  margin: 0; translate: -50% -50%;
+  border-radius: 999px 999px 32px 32px; overflow: hidden;
+  background: var(--bg-2);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .55), 0 0 0 1px var(--line);
+  clip-path: inset(100% 0 0 0 round 999px 999px 32px 32px);
+  transition: clip-path 1.5s var(--ease-in-out) .2s;
 }
-.ln path, .ln circle {
-  fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round;
-  stroke-dasharray: 1; stroke-dashoffset: 1;
-  vector-effect: non-scaling-stroke;
+.arch img {
+  width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%;
+  transform: scale(1.18) translate3d(var(--px, 0), var(--py, 0), 0);
+  transition: transform 1.8s var(--ease) .2s;
 }
-.ln-hair path { stroke-width: 1.2; opacity: .75; }
-.ln-body path { stroke-width: 1.7; }
-.ln-feat path { stroke-width: 2; }
-.ln-gold path, .ln-gold circle { stroke: var(--accent-2); stroke-width: 2.2; }
-.is-drawn .ln path, .is-drawn .ln circle {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset var(--dur, 2.2s) var(--ease-in-out) var(--delay, 0s);
+.hero.is-in .arch { clip-path: inset(0 0 0 0 round 999px 999px 32px 32px); }
+.hero.is-in .arch img { transform: scale(1.04) translate3d(var(--px, 0), var(--py, 0), 0); }
+.arch::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
 }
+
+.sticker {
+  position: absolute; z-index: 2;
+  padding: 10px 16px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .5);
+  opacity: 0; scale: .6;
+  transition: opacity .6s var(--ease), scale .8s cubic-bezier(.34, 1.56, .64, 1);
+}
+.sticker--1 { right: 2%; top: 20%; background: var(--ink); color: var(--bg); rotate: 6deg; transition-delay: 1.3s; }
+.sticker--2 { left: 4%; top: 48%; background: var(--accent-2); color: #1a120b; rotate: -5deg; transition-delay: 1.5s; }
+.hero.is-in .sticker { opacity: 1; scale: 1; animation: bob 6s ease-in-out 2.4s infinite; }
+.hero.is-in .sticker--2 { animation-delay: 3.2s; }
+@keyframes bob { 50% { translate: 0 -8px; } }
+
 .hero__badge {
-  position: absolute; left: 0; bottom: 8%;
+  position: absolute; z-index: 3; left: 10%; bottom: 4%;
   width: clamp(96px, 10vw, 130px); aspect-ratio: 1;
   display: grid; place-items: center;
   border-radius: 50%;
@@ -413,7 +431,7 @@ section { position: relative; z-index: 1; padding: clamp(80px, 10vw, 150px) var(
   border: 1px solid var(--line);
   background: var(--card);
   transform-style: preserve-3d;
-  transition: transform .6s var(--ease), border-color .4s, opacity 1s var(--ease);
+  transition: opacity 1s var(--ease) var(--d, 0ms), transform .7s var(--ease), border-color .4s;
   outline: none;
 }
 .card::before {
@@ -449,7 +467,7 @@ section { position: relative; z-index: 1; padding: clamp(80px, 10vw, 150px) var(
   display: grid; grid-template-columns: 170px 1fr auto; gap: 30px; align-items: start;
   padding: 38px 0 38px 40px;
   border-bottom: 1px solid var(--line);
-  transition: opacity 1s var(--ease), transform 1s var(--ease), background-color .4s;
+  transition: opacity 1s var(--ease) var(--d, 0ms), transform 1s var(--ease) var(--d, 0ms);
 }
 .job::before {
   content: ""; position: absolute; left: -5px; top: 50px;
@@ -551,7 +569,11 @@ section { position: relative; z-index: 1; padding: clamp(80px, 10vw, 150px) var(
   .nav { padding-block: 14px; }
   .pill { display: none; }
   .hero__art { max-width: 340px; }
-  .hero__badge { width: 86px; }
+  .hero__badge { width: 86px; left: auto; right: 4%; bottom: 2%; }
+  .arch { width: 70%; }
+  .sticker { font-size: 11.5px; padding: 8px 12px; }
+  .sticker--1 { top: 3%; right: 0; }
+  .sticker--2 { top: auto; bottom: 16%; left: 0; }
   .hero__badge text { font-size: 9.6px; }
   .stats { grid-template-columns: 1fr; gap: 0; }
   .stat { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 16px; padding: 18px 0; }
@@ -572,7 +594,8 @@ section { position: relative; z-index: 1; padding: clamp(80px, 10vw, 150px) var(
   .reveal-clip > img { clip-path: none; }
   .reveal-clip figcaption { opacity: 1; transform: none; }
   .split .ch { transform: none; }
-  .ln path, .ln circle { stroke-dashoffset: 0; }
+  .arch { clip-path: none; }
+  .sticker { opacity: 1; scale: 1; }
   .scrub .w { opacity: 1; }
   .intro { display: none; }
 }
@@ -581,3 +604,9 @@ section { position: relative; z-index: 1; padding: clamp(80px, 10vw, 150px) var(
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(root) { z-index: 1; }
 ::view-transition-new(root) { z-index: 2; }
+
+/* keyboard focus */
+a:focus-visible, button:focus-visible, .card:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 999px;
+}
+.card:focus-visible { border-radius: var(--radius); }
