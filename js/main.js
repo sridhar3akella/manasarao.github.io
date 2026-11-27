@@ -5,6 +5,19 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+  /* ---------- smooth, weighted scrolling ---------- */
+  var lenis = null;
+  if (!reduce && window.Lenis) {
+    lenis = new window.Lenis({
+      lerp: 0.1,
+      wheelMultiplier: 0.95,
+      smoothWheel: true,
+      anchors: { offset: -72 },
+      autoRaf: true
+    });
+    lenis.stop(); // hold still while the intro plays
+  }
+
   /* ---------- split headings into characters ---------- */
   document.querySelectorAll('.split').forEach(function (el) {
     var text = el.textContent;
@@ -50,6 +63,7 @@
   var arch = document.querySelector('.illo');
 
   function start() {
+    if (lenis) lenis.start();
     root.classList.add('is-loaded');
     document.body.classList.add('is-loaded');
     setTimeout(function () {
@@ -119,13 +133,14 @@
   var nav = document.querySelector('.nav');
   var rail = document.querySelector('.timeline__rail');
   var timeline = document.querySelector('.timeline');
-  var lastY = window.scrollY, ticking = false;
+  var lastY = window.scrollY, ticking = false, lastN = 0, navScrolled = null, navHidden = null;
 
   function onScroll() {
     var y = window.scrollY, vh = window.innerHeight;
 
-    nav.classList.toggle('is-scrolled', y > 40);
-    nav.classList.toggle('is-hidden', y > lastY && y > 500);
+    var sc = y > 40, hid = y > lastY + 2 && y > 500 ? true : (y < lastY - 2 ? false : navHidden);
+    if (sc !== navScrolled) { nav.classList.toggle('is-scrolled', sc); navScrolled = sc; }
+    if (hid !== navHidden) { nav.classList.toggle('is-hidden', !!hid); navHidden = hid; }
     lastY = y;
 
     if (words.length) {
@@ -133,13 +148,16 @@
       var p = (vh * 0.85 - r.top) / (r.height + vh * 0.35);
       p = Math.max(0, Math.min(1, p));
       var n = Math.round(p * words.length);
-      for (var i = 0; i < words.length; i++) words[i].classList.toggle('on', i < n);
+      if (n !== lastN) {
+        for (var i = Math.min(n, lastN); i < Math.max(n, lastN); i++) words[i].classList.toggle('on', i < n);
+        lastN = n;
+      }
     }
 
     if (timeline && rail) {
       var tr = timeline.getBoundingClientRect();
       var tp = (vh * 0.6 - tr.top) / tr.height;
-      rail.style.setProperty('--p', Math.max(0, Math.min(1, tp)).toFixed(3));
+      if (tr.top < vh && tr.bottom > 0) rail.style.setProperty('--p', Math.max(0, Math.min(1, tp)).toFixed(3));
     }
     ticking = false;
   }
