@@ -37,7 +37,7 @@
 
   <header class="nav">
     <a href="#top" class="nav__logo" aria-label="Manasa Rao, home">
-      <span>Manasa</span><em>Rao.</em>
+      <span data-n="first">Manasa</span><em data-n="last">Rao.</em>
     </a>
     <nav class="nav__links" aria-label="Primary">
       <a href="#about">About</a>
@@ -86,6 +86,7 @@
              sizes="(max-width: 980px) 92vw, 48vw"
              alt="Watercolour illustration of Manasa with her golden retriever and cat"
              width="1100" height="992" fetchpriority="high">
+        <button class="nose" type="button" aria-label="Boop the dog's nose"><span class="nose__psst" aria-hidden="true">psst</span></button>
         <span class="fall fall--1" aria-hidden="true"><img src="assets/leaf.webp" alt="" width="116" height="120"></span>
         <span class="fall fall--2" aria-hidden="true"><img src="assets/leaf.webp" alt="" width="116" height="120"></span>
         <span class="fall fall--3" aria-hidden="true"><img src="assets/leaf.webp" alt="" width="116" height="120"></span>
@@ -332,7 +333,7 @@
   </main>
 
   <footer class="footer">
-    <span>© <span id="yr">2026</span> Manasa Rao</span>
+    <span>© <span id="yr">2026</span> <span data-n="full">Manasa Rao</span></span>
     <span class="footer__mid">Mumbai · <span id="clock">--:--</span> IST</span>
     <a href="#top">Back to top ↑</a>
   </footer>

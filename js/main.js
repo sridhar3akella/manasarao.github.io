@@ -18,8 +18,7 @@
   }
 
   /* ---------- split headings into characters ---------- */
-  document.querySelectorAll('.split').forEach(function (el) {
-    var text = el.textContent;
+  function splitText(el, text) {
     el.textContent = '';
     Array.prototype.forEach.call(text, function (c, i) {
       var s = document.createElement('span');
@@ -29,7 +28,8 @@
       s.textContent = c === ' ' ? ' ' : c;
       el.appendChild(s);
     });
-  });
+  }
+  document.querySelectorAll('.split').forEach(function (el) { splitText(el, el.textContent); });
   // stagger lines within a heading; give screen readers the plain text
   document.querySelectorAll('.hero__title, .h2, .contact__title').forEach(function (h) {
     h.setAttribute('aria-label', h.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim());
@@ -64,19 +64,24 @@
   function start() {
     root.classList.add('is-loaded');
     document.body.classList.add('is-loaded');
+    // the hero starts while the curtain is still lifting, so it feels like one motion
     setTimeout(function () {
       if (heroTitle) heroTitle.classList.add('is-in');
       if (hero) hero.classList.add('is-in');
       document.querySelectorAll('.hero .reveal-up').forEach(function (el, i) {
-        el.style.setProperty('--d', (300 + i * 120) + 'ms');
+        el.style.setProperty('--d', (380 + i * 110) + 'ms');
         el.classList.add('is-in');
       });
-    }, reduce ? 0 : 650);
+    }, reduce ? 0 : 320);
   }
   var started = false;
-  function go() { if (!started) { started = true; setTimeout(start, reduce ? 0 : 900); } }
-  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go); } else { window.addEventListener('load', go); }
-  setTimeout(go, 2500); // safety net
+  function go() { if (!started) { started = true; setTimeout(start, reduce ? 0 : 450); } }
+  // lift the curtain once fonts and the illustration are ready, so nothing pops in underneath it
+  Promise.all([
+    document.fonts ? document.fonts.ready : Promise.resolve(),
+    arch && arch.decode ? arch.decode().catch(function () {}) : Promise.resolve()
+  ]).then(go);
+  setTimeout(go, 1400); // never keep people waiting
 
   /* ---------- reveal on scroll ---------- */
   var io = new IntersectionObserver(function (entries) {
@@ -280,6 +285,59 @@
     place();
     window.addEventListener('resize', place);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  }
+
+  /* ---------- boop the dog's nose: Manasa Rao <-> Natasha ---------- */
+  var nose = document.querySelector('.nose');
+  if (nose && heroTitle) {
+    var lines = heroTitle.querySelectorAll('.line');
+    var NAMES = {
+      real: { first: 'Manasa', last: 'Rao.', full: 'Manasa Rao' },
+      alt:  { first: 'Natasha', last: '', full: 'Natasha' }
+    };
+    var current = 'real';
+    var alts = [].slice.call(document.querySelectorAll('img[alt*="Manasa"]'));
+    alts.forEach(function (im) { im.dataset.alt = im.alt; });
+
+    // a nudge so people find it
+    if (!reduce) {
+      setTimeout(function () { nose.classList.add('hint'); }, 3200);
+      setTimeout(function () { nose.classList.remove('hint'); }, 7200);
+    }
+
+    nose.addEventListener('click', function (e) {
+      nose.classList.remove('hint');
+      current = current === 'real' ? 'alt' : 'real';
+      var n = NAMES[current];
+
+      // a little "boop!" where the nose is
+      var b = document.createElement('span');
+      b.className = 'boop'; b.textContent = 'boop!';
+      b.style.left = nose.offsetLeft + 'px'; b.style.top = nose.offsetTop + 'px';
+      nose.parentNode.appendChild(b);
+      setTimeout(function () { b.remove(); }, 950);
+
+      // letters drop out, the new name rises in
+      heroTitle.classList.add('swapping');
+      heroTitle.classList.remove('is-in');
+      setTimeout(function () {
+        splitText(lines[0].querySelector('.split'), n.first);
+        if (n.last) { lines[1].classList.remove('gone'); splitText(lines[1].querySelector('.split'), n.last); }
+        else { lines[1].classList.add('gone'); }
+        heroTitle.setAttribute('aria-label', n.full + '.');
+        requestAnimationFrame(function () { requestAnimationFrame(function () { heroTitle.classList.add('is-in'); }); });
+        setTimeout(function () { heroTitle.classList.remove('swapping'); }, 900);
+      }, reduce ? 0 : 420);
+
+      document.querySelectorAll('[data-n="first"]').forEach(function (el) { el.textContent = n.first; });
+      document.querySelectorAll('[data-n="last"]').forEach(function (el) { el.textContent = n.last || '.'; el.classList.toggle('tight', !n.last); });
+      document.querySelectorAll('[data-n="full"]').forEach(function (el) { el.textContent = n.full; });
+      document.querySelectorAll('.intro__word span').forEach(function (el) { el.textContent = n.first; });
+      document.querySelector('.nav__logo').setAttribute('aria-label', n.full + ', home');
+      alts.forEach(function (im) { im.alt = im.dataset.alt.replace(/Manasa Rao|Manasa/g, n.full); });
+      document.title = n.full + ' — Marketing & Brand';
+      if (perch) setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 500);
+    });
   }
 
   /* ---------- footer bits ---------- */
