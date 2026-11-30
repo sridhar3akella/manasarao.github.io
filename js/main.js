@@ -220,7 +220,7 @@
     document.addEventListener('mouseleave', function () { cursor.classList.add('is-hidden'); });
     document.addEventListener('mouseenter', function () { cursor.classList.remove('is-hidden'); });
 
-    document.querySelectorAll('a, button:not(.nose), .card, .chips li').forEach(function (el) {
+    document.querySelectorAll('a, button:not(.nose), .chips li').forEach(function (el) {
       el.addEventListener('mouseenter', function () { cursor.classList.add('is-hover'); });
       el.addEventListener('mouseleave', function () { cursor.classList.remove('is-hover'); });
     });

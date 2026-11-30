@@ -473,9 +473,10 @@ section { position: relative; z-index: 1; padding: clamp(72px, 8.5vw, 128px) var
 .card:hover, .card:focus-visible { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
 .card__num { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--accent); }
 .card h3 {
-  margin: auto 0 12px; font-weight: 500; font-size: clamp(23px, 2vw, 29px); line-height: 1.08; letter-spacing: -.02em;
+  margin: 26px 0 10px; font-weight: 500; font-size: clamp(23px, 2vw, 29px); line-height: 1.08; letter-spacing: -.02em;
 }
 .card p { margin: 0 0 22px; color: var(--muted); font-size: 15.5px; }
+.card ul { margin-top: auto !important; } /* tags sit on the same baseline across a row */
 .card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .card li { font-size: 12px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
 .card--accent { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
@@ -717,7 +718,45 @@ html.lenis { scroll-padding-top: 0; }
   .section-head { margin-bottom: clamp(36px, 3.4vw, 50px); }
   .about__statement { margin-bottom: clamp(44px, 4.6vw, 64px); max-width: 30ch; }
   .stats { margin-top: 40px; }
-  .card { min-height: 236px; }
+  .card { min-height: 0; }
   .edu { margin-bottom: 44px; }
   .contact { padding-bottom: clamp(72px, 6vw, 96px); }
+}
+
+/* ---------- craft cards: icon row ---------- */
+.card__top { display: flex; align-items: center; justify-content: space-between; }
+.card__ic {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--accent); transition: transform .5s cubic-bezier(.34,1.56,.64,1), background-color .4s;
+}
+.card__ic svg { width: 24px; height: 24px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.card__ic svg * { transform-box: fill-box; transform-origin: center; transition: transform .5s cubic-bezier(.34,1.56,.64,1), opacity .4s, stroke-dashoffset .6s ease; }
+.card:hover .card__ic, .card:focus-visible .card__ic { transform: rotate(-8deg) scale(1.08); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.card--accent .card__ic { color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent-ink) 35%, transparent); background: color-mix(in srgb, var(--accent-ink) 10%, transparent); }
+/* each icon does its own little thing on hover */
+[data-ic="target"] .dart { transform: translate(5px, -5px); opacity: 0; }
+.card:hover [data-ic="target"] .dart { transform: none; opacity: 1; }
+.card:hover [data-ic="target"] .r1 { fill: currentColor; }
+[data-ic="social"] .heart { transform: scale(.55); opacity: .5; }
+.card:hover [data-ic="social"] .heart { transform: scale(1); opacity: 1; fill: currentColor; }
+[data-ic="pen"] .stroke { stroke-dasharray: 30; stroke-dashoffset: 30; }
+.card:hover [data-ic="pen"] .stroke { stroke-dashoffset: 0; }
+.card:hover [data-ic="pen"] .nib { transform: rotate(-10deg) translate(-1px, -1px); }
+[data-ic="event"] .tick { stroke-dasharray: 16; stroke-dashoffset: 16; }
+.card:hover [data-ic="event"] .tick { stroke-dashoffset: 0; }
+[data-ic="growth"] .b { transform-origin: bottom; }
+[data-ic="growth"] .trend { stroke-dasharray: 40; stroke-dashoffset: 40; }
+.card:hover [data-ic="growth"] .b { transform: scaleY(1.12); }
+.card:hover [data-ic="growth"] .b2 { transition-delay: .06s; } .card:hover [data-ic="growth"] .b3 { transition-delay: .12s; }
+.card:hover [data-ic="growth"] .trend { stroke-dashoffset: 0; }
+[data-ic="idea"] .rays { opacity: 0; transform: scale(.7); }
+.card:hover [data-ic="idea"] .rays { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .card__ic, .card__ic svg * { transition: none !important; } }
+
+/* ---------- even tighter section rhythm on desktop ---------- */
+@media (min-width: 981px) {
+  section { padding-block: clamp(44px, 3.6vw, 58px); }
+  .marquee { padding-block: 16px; }
 }
