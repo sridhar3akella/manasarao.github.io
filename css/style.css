@@ -80,7 +80,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
   width: 46vmax; height: 46vmax; left: 0; top: 0;
   border-radius: 50%;
   background: radial-gradient(circle, var(--glow-a), transparent 62%);
-  transform: translate(-50%, -50%) translate(var(--gx, 70vw), var(--gy, 30vh));
+  transform: translate(-50%, -50%) translate(70vw, 30vh);
   will-change: transform;
   transition: transform 1.2s var(--ease);
   opacity: .9;
@@ -374,8 +374,7 @@ section { position: relative; z-index: 1; padding: clamp(72px, 8.5vw, 128px) var
   width: clamp(96px, 10vw, 130px); aspect-ratio: 1;
   display: grid; place-items: center;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--bg) 60%, transparent);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--bg) 86%, transparent); /* no backdrop blur: the badge spins, so it re-blurred every frame */
   border: 1px solid var(--line);
 }
 .hero__badge svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 18s linear infinite; }
@@ -655,9 +654,10 @@ html.lenis { scroll-padding-top: 0; }
 .nose {
   position: absolute; z-index: 5; left: 64.7%; top: 46.9%;
   width: 9%; aspect-ratio: 1; translate: -50% -50%;
-  border-radius: 50%; cursor: pointer;
+  border-radius: 50%; cursor: default; /* a secret: no pointer change */
   -webkit-tap-highlight-color: transparent;
 }
+.nose:focus { outline: none; }
 .nose:focus-visible { outline: 2px dashed var(--accent); outline-offset: 2px; }
 .nose__psst {
   position: absolute; left: 50%; bottom: 100%; translate: -50% -6px;
@@ -706,3 +706,18 @@ html.lenis { scroll-padding-top: 0; }
 @keyframes candy { to { background-position: 200% 0; } }
 @media (prefers-reduced-motion: reduce) { .natasha .hero__title .ch, .natasha .nav__logo span { animation: none !important; } }
 .natasha .hero__title .line:first-child { padding-top: .12em; margin-top: -.12em; }
+
+/* ---------- performance: pause loops off-screen, keep fixed layers composited ---------- */
+.is-off .halo, .is-off .hero__badge svg, .is-off .fall, .is-off .fall *, .marquee.is-off .marquee__track { animation-play-state: paused !important; }
+.grain { transform: translateZ(0); }
+
+/* ---------- desktop rhythm: tighter sections, less dead space ---------- */
+@media (min-width: 981px) {
+  section { padding-block: clamp(60px, 5.4vw, 84px); }
+  .section-head { margin-bottom: clamp(36px, 3.4vw, 50px); }
+  .about__statement { margin-bottom: clamp(44px, 4.6vw, 64px); max-width: 30ch; }
+  .stats { margin-top: 40px; }
+  .card { min-height: 236px; }
+  .edu { margin-bottom: 44px; }
+  .contact { padding-bottom: clamp(72px, 6vw, 96px); }
+}

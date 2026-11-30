@@ -142,12 +142,13 @@
     var y = window.scrollY, vh = window.innerHeight;
 
     var sc = y > 40, hid = y > lastY + 2 && y > 500 ? true : (y < lastY - 2 ? false : navHidden);
-    if (sc !== navScrolled) { nav.classList.toggle('is-scrolled', sc); navScrolled = sc; }
+    var r = words.length ? scrub.getBoundingClientRect() : null;           /* read layout first… */
+    var tr = (timeline && rail) ? timeline.getBoundingClientRect() : null;
+    if (sc !== navScrolled) { nav.classList.toggle('is-scrolled', sc); navScrolled = sc; }  /* …then write */
     if (hid !== navHidden) { nav.classList.toggle('is-hidden', !!hid); navHidden = hid; }
     lastY = y;
 
     if (words.length) {
-      var r = scrub.getBoundingClientRect();
       var p = (vh * 0.85 - r.top) / (r.height + vh * 0.35);
       p = Math.max(0, Math.min(1, p));
       var n = Math.round(p * words.length);
@@ -158,7 +159,6 @@
     }
 
     if (timeline && rail) {
-      var tr = timeline.getBoundingClientRect();
       var tp = (vh * 0.6 - tr.top) / tr.height;
       if (tr.top < vh && tr.bottom > 0) rail.style.setProperty('--p', Math.max(0, Math.min(1, tp)).toFixed(3));
     }
@@ -168,6 +168,14 @@
     if (!ticking) { requestAnimationFrame(onScroll); ticking = true; }
   }, { passive: true });
   onScroll();
+
+  /* pause looping animations while they are off-screen */
+  if ('IntersectionObserver' in window) {
+    var offIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target.classList.toggle('is-off', !e.isIntersecting); });
+    });
+    document.querySelectorAll('.hero, .marquee').forEach(function (el) { offIO.observe(el); });
+  }
 
   /* active nav link */
   var links = document.querySelectorAll('.nav__links a');
@@ -185,28 +193,34 @@
     var glow = document.querySelector('.glow');
     var cx = -100, cy = -100, tx = -100, ty = -100, pcx = 0, pcy = 0, ptx = 0, pty = 0;
 
-    window.addEventListener('mousemove', function (e) {
-      tx = e.clientX; ty = e.clientY;
-      glow.style.setProperty('--gx', e.clientX + 'px');
-      glow.style.setProperty('--gy', e.clientY + 'px');
-      ptx = (e.clientX / window.innerWidth - 0.5) * -16;
-      pty = (e.clientY / window.innerHeight - 0.5) * -10;
-    }, { passive: true });
-    document.addEventListener('mouseleave', function () { cursor.classList.add('is-hidden'); });
-    document.addEventListener('mouseenter', function () { cursor.classList.remove('is-hidden'); });
-
-    (function loop() {
+    var glowX = -1, glowY = -1, running = false;
+    function loop() {
       cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22;
-      cursor.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+      cursor.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
+      var moving = Math.abs(tx - cx) > 0.3 || Math.abs(ty - cy) > 0.3;
       if (arch) {
         pcx += (ptx - pcx) * 0.05; pcy += (pty - pcy) * 0.05;
         arch.style.setProperty('--px', pcx.toFixed(2) + 'px');
         arch.style.setProperty('--py', pcy.toFixed(2) + 'px');
+        if (Math.abs(ptx - pcx) > 0.02 || Math.abs(pty - pcy) > 0.02) moving = true;
       }
-      requestAnimationFrame(loop);
-    })();
+      if (moving) requestAnimationFrame(loop); else running = false; /* idle when the mouse rests */
+    }
+    function wake() { if (!running) { running = true; requestAnimationFrame(loop); } }
+    window.addEventListener('mousemove', function (e) {
+      tx = e.clientX; ty = e.clientY;
+      if (Math.abs(tx - glowX) + Math.abs(ty - glowY) > 6) { /* glow eases via CSS; no need to update every pixel */
+        glowX = tx; glowY = ty;
+        glow.style.transform = 'translate(-50%, -50%) translate(' + tx + 'px,' + ty + 'px)';
+      }
+      ptx = (e.clientX / window.innerWidth - 0.5) * -16;
+      pty = (e.clientY / window.innerHeight - 0.5) * -10;
+      wake();
+    }, { passive: true });
+    document.addEventListener('mouseleave', function () { cursor.classList.add('is-hidden'); });
+    document.addEventListener('mouseenter', function () { cursor.classList.remove('is-hidden'); });
 
-    document.querySelectorAll('a, button, .card, .chips li').forEach(function (el) {
+    document.querySelectorAll('a, button:not(.nose), .card, .chips li').forEach(function (el) {
       el.addEventListener('mouseenter', function () { cursor.classList.add('is-hover'); });
       el.addEventListener('mouseleave', function () { cursor.classList.remove('is-hover'); });
     });
@@ -229,8 +243,11 @@
 
     // card spotlight + tilt
     document.querySelectorAll('.card').forEach(function (card) {
+      var r = null;
+      card.addEventListener('mouseenter', function () { r = card.getBoundingClientRect(); });
+      window.addEventListener('scroll', function () { r = null; }, { passive: true });
       card.addEventListener('mousemove', function (e) {
-        var r = card.getBoundingClientRect();
+        if (!r) r = card.getBoundingClientRect();
         var x = e.clientX - r.left, y = e.clientY - r.top;
         card.style.setProperty('--mx', x + 'px');
         card.style.setProperty('--my', y + 'px');
