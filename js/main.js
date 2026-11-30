@@ -341,8 +341,7 @@
     var alts = [].slice.call(document.querySelectorAll('img[alt*="Manasa"]'));
     alts.forEach(function (im) { im.dataset.alt = im.alt; });
 
-
-    nose.addEventListener('click', function (e) {
+    nose.addEventListener('click', function () {
       current = current === 'real' ? 'alt' : 'real';
       var n = NAMES[current];
 

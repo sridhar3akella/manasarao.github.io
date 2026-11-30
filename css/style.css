@@ -335,7 +335,7 @@ section { position: relative; z-index: 1; padding: clamp(72px, 8.5vw, 128px) var
 }
 
 /* falling gold leaves */
-.fall { position: absolute; z-index: 3; top: 0; pointer-events: none; opacity: 0; transition: opacity 1s var(--ease) 1.6s; }
+.fall { position: absolute; z-index: 3; top: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease 1.4s; } /* ease in, never pop in mid-air */
 .hero.is-in .fall { opacity: 1; }
 .fall img { width: 100%; height: auto; animation: tumble 3.4s ease-in-out infinite alternate; }
 .fall--1 { left: 12%; width: 4.2%; animation: drift 11s linear 1.6s infinite; }
@@ -368,19 +368,6 @@ section { position: relative; z-index: 1; padding: clamp(72px, 8.5vw, 128px) var
 .contact__title.is-in .perch { opacity: 1; transform: rotate(18deg); }
 .perch img { width: 100%; height: auto; transform-origin: 50% 100%; animation: rock 5s ease-in-out 3.4s infinite; }
 @keyframes rock { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
-
-.hero__badge {
-  position: absolute; z-index: 3; left: 2%; bottom: 8%;
-  width: clamp(96px, 10vw, 130px); aspect-ratio: 1;
-  display: grid; place-items: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--bg) 86%, transparent); /* no backdrop blur: the badge spins, so it re-blurred every frame */
-  border: 1px solid var(--line);
-}
-.hero__badge svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 18s linear infinite; }
-.hero__badge text { font-size: 10.4px; letter-spacing: .2em; fill: var(--ink); font-family: var(--sans); font-weight: 600; }
-.hero__badge > span { color: var(--accent); font-size: 22px; }
-@keyframes spin { to { transform: rotate(360deg); } }
 
 .scroll-cue {
   position: absolute; left: var(--gutter); bottom: 28px;
@@ -455,7 +442,7 @@ section { position: relative; z-index: 1; padding: clamp(72px, 8.5vw, 128px) var
 .card {
   --mx: 50%; --my: 50%;
   position: relative; overflow: hidden;
-  min-height: 286px; padding: 26px;
+  padding: 26px;
   display: flex; flex-direction: column;
   border-radius: var(--radius);
   border: 1px solid var(--line);
@@ -476,8 +463,7 @@ section { position: relative; z-index: 1; padding: clamp(72px, 8.5vw, 128px) var
   margin: 26px 0 10px; font-weight: 500; font-size: clamp(23px, 2vw, 29px); line-height: 1.08; letter-spacing: -.02em;
 }
 .card p { margin: 0 0 22px; color: var(--muted); font-size: 15.5px; }
-.card ul { margin-top: auto !important; } /* tags sit on the same baseline across a row */
-.card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.card ul { list-style: none; margin: auto 0 0; padding: 0; /* tags share a baseline across a row */ display: flex; flex-wrap: wrap; gap: 8px; }
 .card li { font-size: 12px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
 .card--accent { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .card--accent .card__num, .card--accent p, .card--accent li { color: var(--accent-ink); }
@@ -600,15 +586,12 @@ section { position: relative; z-index: 1; padding: clamp(72px, 8.5vw, 128px) var
   .nav { padding-block: 14px; }
   .pill { display: none; }
   .hero__art { max-width: 380px; }
-  .hero__badge { width: 86px; left: auto; right: 4%; bottom: 2%; }
   .fall--2 { display: none; }
   .fall--1, .fall--3 { width: 6%; }
-  .hero__badge text { font-size: 9.6px; }
   .stats { grid-template-columns: 1fr; gap: 0; }
   .stat { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 16px; padding: 18px 0; }
   .stat strong { margin: 0; }
   .cards, .edu, .extras { grid-template-columns: 1fr; }
-  .card { min-height: 260px; }
   .job { grid-template-columns: 1fr; padding-left: 28px; }
   .job__tag { justify-self: start; }
   .roles li { flex-direction: column; gap: 2px; }
@@ -648,9 +631,6 @@ html.lenis, html.lenis body { height: auto; }
 html:not(.lenis) { scroll-behavior: smooth; }
 html.lenis { scroll-padding-top: 0; }
 
-/* falling leaves ease in rather than appearing mid-air */
-.fall { transition: opacity 1.6s ease 1.4s; }
-
 /* ---------- boop the nose ---------- */
 .nose {
   position: absolute; z-index: 5; left: 64.7%; top: 46.9%;
@@ -660,17 +640,6 @@ html.lenis { scroll-padding-top: 0; }
 }
 .nose:focus { outline: none; }
 .nose:focus-visible { outline: 2px dashed var(--accent); outline-offset: 2px; }
-.nose__psst {
-  position: absolute; left: 50%; bottom: 100%; translate: -50% -6px;
-  padding: 5px 9px; border-radius: 999px 999px 999px 4px;
-  background: var(--ink); color: var(--bg);
-  font: 600 11px/1 var(--sans); letter-spacing: .04em; white-space: nowrap;
-  opacity: 0; transform: translateY(6px) scale(.8); transform-origin: bottom left;
-  transition: opacity .35s var(--ease), transform .45s cubic-bezier(.34, 1.56, .64, 1);
-  pointer-events: none;
-}
-.nose.hint .nose__psst { opacity: 1; transform: none; }
-@media (hover: hover) { .nose:hover .nose__psst { opacity: 1; transform: none; } }
 .boop {
   position: absolute; z-index: 6; pointer-events: none;
   font: italic 400 22px/1 var(--serif); color: var(--accent);
@@ -705,20 +674,19 @@ html.lenis { scroll-padding-top: 0; }
 }
 .natasha .nav__logo em { color: #f2c14e; }
 @keyframes candy { to { background-position: 200% 0; } }
-@media (prefers-reduced-motion: reduce) { .natasha .hero__title .ch, .natasha .nav__logo span { animation: none !important; } }
 .natasha .hero__title .line:first-child { padding-top: .12em; margin-top: -.12em; }
 
 /* ---------- performance: pause loops off-screen, keep fixed layers composited ---------- */
-.is-off .halo, .is-off .hero__badge svg, .is-off .fall, .is-off .fall *, .marquee.is-off .marquee__track { animation-play-state: paused !important; }
+.is-off .halo, .is-off .fall, .is-off .fall *, .marquee.is-off .marquee__track { animation-play-state: paused; }
 .grain { transform: translateZ(0); }
 
 /* ---------- desktop rhythm: tighter sections, less dead space ---------- */
 @media (min-width: 981px) {
-  section { padding-block: clamp(60px, 5.4vw, 84px); }
+  section { padding-block: clamp(44px, 3.6vw, 58px); }
+  .marquee { padding-block: 16px; }
   .section-head { margin-bottom: clamp(36px, 3.4vw, 50px); }
   .about__statement { margin-bottom: clamp(44px, 4.6vw, 64px); max-width: 30ch; }
   .stats { margin-top: 40px; }
-  .card { min-height: 0; }
   .edu { margin-bottom: 44px; }
   .contact { padding-bottom: clamp(72px, 6vw, 96px); }
 }
@@ -753,10 +721,3 @@ html.lenis { scroll-padding-top: 0; }
 .card:hover [data-ic="growth"] .trend { stroke-dashoffset: 0; }
 [data-ic="idea"] .rays { opacity: 0; transform: scale(.7); }
 .card:hover [data-ic="idea"] .rays { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .card__ic, .card__ic svg * { transition: none !important; } }
-
-/* ---------- even tighter section rhythm on desktop ---------- */
-@media (min-width: 981px) {
-  section { padding-block: clamp(44px, 3.6vw, 58px); }
-  .marquee { padding-block: 16px; }
-}
