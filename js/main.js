@@ -305,7 +305,16 @@
   }
 
   /* ---------- sparkle burst ---------- */
-  var CANDY = ['#ff6fae', '#ffb347', '#ffe066', '#6ee7b7', '#7cc4ff', '#c49bff', '#ff8a80'];
+  // pale colours vanish on the cream page, so the light theme has deeper ones
+  var CANDY = {
+    dark:  ['#ff6fae', '#ffb347', '#ffe066', '#6ee7b7', '#7cc4ff', '#c49bff', '#ff8a80'],
+    light: ['#e0458a', '#e88a1a', '#d1a400', '#1fae7a', '#2f8fe0', '#8a5ae0', '#e5574b']
+  };
+  var GOLD = {
+    dark:  ['#e3b766', '#f3e2c2', '#fff4d6'],
+    light: ['#9c6a1f', '#c08a2e', '#d9a441']
+  };
+  function theme() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
   function sparkle(rect, count, colors) {
     if (reduce) return;
     var layer = document.createElement('div');
@@ -338,49 +347,56 @@
       alt:  { first: 'Natasha', last: '', full: 'Natasha' }
     };
     var current = 'real';
+    var swapT = 0, sparkT = 0, doneT = 0;
     var alts = [].slice.call(document.querySelectorAll('img[alt*="Manasa"]'));
     alts.forEach(function (im) { im.dataset.alt = im.alt; });
 
     nose.addEventListener('click', function () {
       current = current === 'real' ? 'alt' : 'real';
-      var n = NAMES[current];
+      var n = NAMES[current], natasha = current === 'alt';
+      var burst = natasha ? CANDY : GOLD;
+      // a second boop replaces the first swap rather than racing it
+      clearTimeout(swapT); clearTimeout(sparkT); clearTimeout(doneT);
 
       // a little "boop!" where the nose is
       var b = document.createElement('span');
       b.className = 'boop'; b.textContent = 'boop!';
       b.style.left = nose.offsetLeft + 'px'; b.style.top = nose.offsetTop + 'px';
       nose.parentNode.appendChild(b);
-      sparkle(nose.getBoundingClientRect(), 12, current === 'alt' ? CANDY : ['#e3b766', '#f3e2c2']);
+      sparkle(nose.getBoundingClientRect(), 12, burst[theme()]);
       setTimeout(function () { b.remove(); }, 950);
 
       // letters drop out, the new name rises in
       heroTitle.classList.add('swapping');
       heroTitle.classList.remove('is-in');
-      setTimeout(function () {
+      swapT = setTimeout(function () {
         splitText(lines[0].querySelector('.split'), n.first);
         // blend each letter along pink -> coral -> gold (light theme gets deeper tones)
-        if (current === 'alt') {
-          var chs = lines[0].querySelectorAll('.ch'), dark = root.getAttribute('data-theme') !== 'light';
-          var stops = dark ? [[255, 92, 138], [255, 138, 91], [242, 193, 78]] : [[214, 51, 108], [226, 98, 52], [196, 140, 20]];
+        if (natasha) {
+          var chs = lines[0].querySelectorAll('.ch');
+          var blend = function (stops, t) {
+            var h = t < .5 ? 0 : 1, u = t * 2 - h;
+            return 'rgb(' + stops[h].map(function (v, q) { return Math.round(v + (stops[h + 1][q] - v) * u); }).join(',') + ')';
+          };
           chs.forEach(function (ch, k) {
-            var t = chs.length > 1 ? k / (chs.length - 1) : 0, a2 = t < .5 ? stops[0] : stops[1], b2 = t < .5 ? stops[1] : stops[2], u = t < .5 ? t * 2 : (t - .5) * 2;
-            ch.style.setProperty('--nc', 'rgb(' + a2.map(function (v, q) { return Math.round(v + (b2[q] - v) * u); }).join(',') + ')');
+            var t = chs.length > 1 ? k / (chs.length - 1) : 0;
+            ch.style.setProperty('--nc-dark', blend([[255, 92, 138], [255, 138, 91], [242, 193, 78]], t));
+            ch.style.setProperty('--nc-light', blend([[214, 51, 108], [226, 98, 52], [196, 140, 20]], t));
           });
         }
         if (n.last) { lines[1].classList.remove('gone'); splitText(lines[1].querySelector('.split'), n.last); }
         else { lines[1].classList.add('gone'); }
         heroTitle.setAttribute('aria-label', n.full + '.');
-        root.classList.toggle('natasha', current === 'alt');
+        root.classList.toggle('natasha', natasha);
         requestAnimationFrame(function () { requestAnimationFrame(function () {
           heroTitle.classList.add('is-in');
-          var gold = ['#e3b766', '#f3e2c2', '#fff4d6'];
-          setTimeout(function () {
-            sparkle(heroTitle.getBoundingClientRect(), current === 'alt' ? 34 : 18, current === 'alt' ? CANDY : gold);
+          sparkT = setTimeout(function () {
+            sparkle(heroTitle.getBoundingClientRect(), natasha ? 34 : 18, burst[theme()]);
             var lg = document.querySelector('.nav__logo');
-            if (lg) sparkle(lg.getBoundingClientRect(), 10, current === 'alt' ? CANDY : gold);
+            if (lg) sparkle(lg.getBoundingClientRect(), 10, burst[theme()]);
           }, 250);
         }); });
-        setTimeout(function () { heroTitle.classList.remove('swapping'); }, 900);
+        doneT = setTimeout(function () { heroTitle.classList.remove('swapping'); }, 900);
       }, reduce ? 0 : 420);
 
       document.querySelectorAll('[data-n="first"]').forEach(function (el) { el.textContent = n.first; });
