@@ -187,15 +187,12 @@
 
   /* ---------- pointer effects (desktop only) ---------- */
   if (fine && !reduce) {
-    var cursor = document.querySelector('.cursor');
     var glow = document.querySelector('.glow');
-    var cx = -100, cy = -100, tx = -100, ty = -100, pcx = 0, pcy = 0, ptx = 0, pty = 0;
+    var tx = -100, ty = -100, pcx = 0, pcy = 0, ptx = 0, pty = 0;
 
     var glowX = -1, glowY = -1, running = false;
     function loop() {
-      cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22;
-      cursor.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
-      var moving = Math.abs(tx - cx) > 0.3 || Math.abs(ty - cy) > 0.3;
+      var moving = false;
       if (arch) {
         pcx += (ptx - pcx) * 0.05; pcy += (pty - pcy) * 0.05;
         arch.style.setProperty('--px', pcx.toFixed(2) + 'px');
@@ -215,14 +212,6 @@
       pty = (e.clientY / window.innerHeight - 0.5) * -10;
       wake();
     }, { passive: true });
-    document.addEventListener('mouseleave', function () { cursor.classList.add('is-hidden'); });
-    document.addEventListener('mouseenter', function () { cursor.classList.remove('is-hidden'); });
-
-    document.querySelectorAll('a, button:not(.nose)').forEach(function (el) {
-      el.addEventListener('mouseenter', function () { cursor.classList.add('is-hover'); });
-      el.addEventListener('mouseleave', function () { cursor.classList.remove('is-hover'); });
-    });
-
     // magnetic buttons
     document.querySelectorAll('.magnetic').forEach(function (el) {
       el.addEventListener('mousemove', function (e) {
