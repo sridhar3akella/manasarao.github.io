@@ -634,7 +634,7 @@ html.lenis { scroll-padding-top: 0; }
 /* ---------- boop the nose ---------- */
 .nose {
   position: absolute; z-index: 5; left: 64.7%; top: 46.9%;
-  width: 9%; aspect-ratio: 1; translate: -50% -50%;
+  width: max(48px, 11%); aspect-ratio: 1; translate: -50% -50%; /* big enough for a thumb */
   border-radius: 50%; cursor: default; /* a secret: no pointer change */
   touch-action: manipulation; /* two quick boops must not zoom the page */
   -webkit-tap-highlight-color: transparent;
