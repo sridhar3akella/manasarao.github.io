@@ -358,16 +358,18 @@
       alt:  { first: 'Natasha', last: '', full: 'Natasha' }
     };
     var current = 'real';
-    var swapT = 0, sparkT = 0, doneT = 0;
+    var busy = false;
     var alts = [].slice.call(document.querySelectorAll('img[alt*="Manasa"]'));
     alts.forEach(function (im) { im.dataset.alt = im.alt; });
 
     nose.addEventListener('click', function () {
+      // a double click or double tap is one boop: a second one mid-swap would undo the first unseen
+      if (busy) return;
+      busy = true;
+      setTimeout(function () { busy = false; }, 1500);
       current = current === 'real' ? 'alt' : 'real';
       var n = NAMES[current], natasha = current === 'alt';
       var burst = natasha ? CANDY : GOLD;
-      // a second boop replaces the first swap rather than racing it
-      clearTimeout(swapT); clearTimeout(sparkT); clearTimeout(doneT);
 
       // a little "boop!" where the nose is
       var b = document.createElement('span');
@@ -380,7 +382,7 @@
       // letters drop out, the new name rises in
       heroTitle.classList.add('swapping');
       heroTitle.classList.remove('is-in');
-      swapT = setTimeout(function () {
+      setTimeout(function () {
         splitText(lines[0].querySelector('.split'), n.first);
         // blend each letter along pink -> coral -> gold (light theme gets deeper tones)
         if (natasha) {
@@ -401,13 +403,13 @@
         root.classList.toggle('natasha', natasha);
         requestAnimationFrame(function () { requestAnimationFrame(function () {
           heroTitle.classList.add('is-in');
-          sparkT = setTimeout(function () {
+          setTimeout(function () {
             sparkle(heroTitle.getBoundingClientRect(), natasha ? 34 : 18, burst[theme()]);
             var lg = document.querySelector('.nav__logo');
             if (lg) sparkle(lg.getBoundingClientRect(), 10, burst[theme()]);
           }, 250);
         }); });
-        doneT = setTimeout(function () { heroTitle.classList.remove('swapping'); }, 900);
+        setTimeout(function () { heroTitle.classList.remove('swapping'); }, 900);
       }, reduce ? 0 : 420);
 
       document.querySelectorAll('[data-n="first"]').forEach(function (el) { el.textContent = n.first; });
