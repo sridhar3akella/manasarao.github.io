@@ -72,16 +72,27 @@
         el.style.setProperty('--d', (380 + i * 110) + 'ms');
         el.classList.add('is-in');
       });
-    }, reduce ? 0 : 320);
+    }, reduce ? 0 : 200);
   }
+  // The curtain holds just long enough to read the name: half a second from when it was first painted.
+  // It never waits for the illustration, which fades in by itself when it arrives.
   var started = false;
-  function go() { if (!started) { started = true; setTimeout(start, reduce ? 0 : 450); } }
-  // lift the curtain once fonts and the illustration are ready, so nothing pops in underneath it
-  Promise.all([
-    document.fonts ? document.fonts.ready : Promise.resolve(),
-    arch && arch.decode ? arch.decode().catch(function () {}) : Promise.resolve()
-  ]).then(go);
-  setTimeout(go, 1400); // never keep people waiting
+  function go() {
+    if (started) return;
+    started = true;
+    var paint = window.performance.getEntriesByName('first-contentful-paint')[0];
+    var shown = paint ? paint.startTime : performance.now();
+    setTimeout(start, reduce ? 0 : Math.max(0, shown + 500 - performance.now()));
+  }
+  if (document.fonts) document.fonts.ready.then(go);
+  else go();
+  setTimeout(go, Math.max(0, 700 - performance.now())); // slow fonts: don't wait for them
+
+  if (arch) {
+    var show = function () { arch.classList.add('is-ready'); };
+    if (arch.decode) arch.decode().then(show, show);
+    else show();
+  }
 
   /* ---------- reveal on scroll ---------- */
   var io = new IntersectionObserver(function (entries) {
