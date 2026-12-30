@@ -99,9 +99,6 @@
     entries.forEach(function (e) {
       if (!e.isIntersecting) return;
       e.target.classList.add('is-in');
-      if (e.target.querySelectorAll) {
-        e.target.querySelectorAll('.count').forEach(countUp);
-      }
       io.unobserve(e.target);
     });
   }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
@@ -111,27 +108,16 @@
     io.observe(el);
   });
   // stagger siblings in grids
-  ['.cards', '.stats', '.edu', '.extras', '.contact__actions'].forEach(function (sel) {
+  ['.cards', '.edu', '.extras', '.contact__actions'].forEach(function (sel) {
     document.querySelectorAll(sel).forEach(function (wrap) {
       Array.prototype.forEach.call(wrap.children, function (c, i) { c.style.setProperty('--d', (i * 90) + 'ms'); });
     });
   });
 
-  function countUp(el) {
-    if (el.dataset.done) return;
-    el.dataset.done = '1';
-    var to = +el.dataset.to, t0 = null, dur = reduce ? 1 : 1400;
-    function step(t) {
-      if (!t0) t0 = t;
-      var k = Math.min(1, (t - t0) / dur);
-      el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-
   /* ---------- rotating word ---------- */
   var rot = document.querySelectorAll('.rotator__word');
+  // the words are stacked: a screen reader should hear only the one on show
+  rot.forEach(function (w, i) { w.setAttribute('aria-hidden', i ? 'true' : 'false'); });
   if (rot.length && !reduce) {
     var ri = 0;
     setInterval(function () {
@@ -140,6 +126,7 @@
       setTimeout(function () { cur.classList.remove('is-out'); }, 700);
       ri = (ri + 1) % rot.length;
       rot[ri].classList.add('is-on');
+      cur.setAttribute('aria-hidden', 'true'); rot[ri].setAttribute('aria-hidden', 'false');
     }, 2400);
   }
 
@@ -160,7 +147,7 @@
     lastY = y;
 
     if (words.length) {
-      var p = (vh * 0.85 - r.top) / (r.height + vh * 0.35);
+      var p = (vh * 0.9 - r.top) / (vh * 0.45);   /* all lit by mid-screen, not at the top edge */
       p = Math.max(0, Math.min(1, p));
       var n = Math.round(p * words.length);
       if (n !== lastN) {
@@ -231,7 +218,7 @@
     document.addEventListener('mouseleave', function () { cursor.classList.add('is-hidden'); });
     document.addEventListener('mouseenter', function () { cursor.classList.remove('is-hidden'); });
 
-    document.querySelectorAll('a, button:not(.nose), .chips li').forEach(function (el) {
+    document.querySelectorAll('a, button:not(.nose)').forEach(function (el) {
       el.addEventListener('mouseenter', function () { cursor.classList.add('is-hover'); });
       el.addEventListener('mouseleave', function () { cursor.classList.remove('is-hover'); });
     });
@@ -272,9 +259,12 @@
   /* ---------- theme toggle ---------- */
   var themeBtn = document.querySelector('.theme');
   var meta = document.querySelector('meta[name="theme-color"]');
+  function label(t) { themeBtn.setAttribute('aria-label', 'Switch to ' + (t === 'light' ? 'dark' : 'light') + ' theme'); themeBtn.title = themeBtn.getAttribute('aria-label'); }
+  label(root.getAttribute('data-theme'));
   function applyTheme(t) {
+    label(t);
     root.setAttribute('data-theme', t);
-    if (meta) meta.setAttribute('content', t === 'light' ? '#f5efe7' : '#0e0d0c');
+    if (meta) meta.setAttribute('content', t === 'light' ? '#f7f2ea' : '#0e0d0c');
     try { localStorage.setItem('mr-theme', t); } catch (e) {}
   }
   themeBtn.addEventListener('click', function (e) {
