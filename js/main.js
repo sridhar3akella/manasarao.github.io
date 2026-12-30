@@ -74,7 +74,7 @@
       });
     }, reduce ? 0 : 200);
   }
-  // The curtain holds just long enough to read the name: half a second from when it was first painted.
+  // The curtain holds just long enough to read the name: 0.3s from when it was first painted.
   // It never waits for the illustration, which fades in by itself when it arrives.
   var started = false;
   function go() {
@@ -82,16 +82,16 @@
     started = true;
     var paint = window.performance.getEntriesByName('first-contentful-paint')[0];
     var shown = paint ? paint.startTime : performance.now();
-    setTimeout(start, reduce ? 0 : Math.max(0, shown + 500 - performance.now()));
+    setTimeout(start, reduce ? 0 : Math.max(0, shown + 300 - performance.now()));
   }
   if (document.fonts) document.fonts.ready.then(go);
   else go();
-  setTimeout(go, Math.max(0, 700 - performance.now())); // slow fonts: don't wait for them
+  setTimeout(go, Math.max(0, 500 - performance.now())); // slow fonts: don't wait for them
 
-  if (arch) {
-    var show = function () { arch.classList.add('is-ready'); };
-    if (arch.decode) arch.decode().then(show, show);
-    else show();
+  if (arch && arch.decode && !arch.complete) {
+    arch.classList.add('is-waiting');
+    var show = function () { arch.classList.remove('is-waiting'); };
+    arch.decode().then(show, show);
   }
 
   /* ---------- reveal on scroll ---------- */
